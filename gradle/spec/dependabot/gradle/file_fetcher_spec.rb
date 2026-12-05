@@ -743,6 +743,10 @@ RSpec.describe Dependabot::Gradle::FileFetcher do
         )
         stub_content_request(
           "build.gradle?ref=sha",
+          "contents_java_basic_buildfile.json"
+        )
+        stub_content_request(
+          "app/build.gradle?ref=sha",
           "contents_java_buildfile_with_root_script_plugin.json"
         )
         stub_content_request(
@@ -754,7 +758,11 @@ RSpec.describe Dependabot::Gradle::FileFetcher do
 
       it "fetches the script plugin relative to the build directory" do
         expect(file_fetcher_instance.files.map(&:name))
-          .to match_array(%w(build.gradle build.dependencies.gradle))
+          .to match_array(%w(
+            build.gradle
+            app/build.gradle
+            build.dependencies.gradle
+          ))
       end
     end
   end
