@@ -739,7 +739,7 @@ RSpec.describe Dependabot::Gradle::FileFetcher do
       before do
         stub_content_request(
           "?ref=sha",
-          "contents_java.json"
+          "contents_java_with_dependencies.json"
         )
         stub_content_request(
           "app?ref=sha",
