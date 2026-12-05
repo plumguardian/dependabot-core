@@ -742,6 +742,10 @@ RSpec.describe Dependabot::Gradle::FileFetcher do
           "contents_java.json"
         )
         stub_content_request(
+          "app?ref=sha",
+          "contents_java_subproject.json"
+        )
+        stub_content_request(
           "build.gradle?ref=sha",
           "contents_java_basic_buildfile.json"
         )
