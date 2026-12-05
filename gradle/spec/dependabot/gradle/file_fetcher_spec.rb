@@ -753,6 +753,10 @@ RSpec.describe Dependabot::Gradle::FileFetcher do
           "build.dependencies.gradle?ref=sha",
           "contents_java_simple_settings.json"
         )
+        stub_content_request(
+          "settings.gradle?ref=sha",
+          "contents_java_simple_settings.json"
+        )
         stub_no_wrapper_files
       end
 
@@ -760,6 +764,7 @@ RSpec.describe Dependabot::Gradle::FileFetcher do
         expect(file_fetcher_instance.files.map(&:name))
           .to match_array(%w(
             build.gradle
+            settings.gradle
             app/build.gradle
             build.dependencies.gradle
           ))
