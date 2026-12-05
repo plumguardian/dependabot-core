@@ -737,7 +737,10 @@ RSpec.describe Dependabot::Gradle::FileFetcher do
 
     context "when a script plugin uses a relative parent path" do
       before do
-        stub_content_request("?ref=sha", "contents_java.json")
+        stub_content_request(
+          "?ref=sha",
+          "contents_java.json"
+        )
         stub_content_request(
           "build.gradle?ref=sha",
           "contents_java_buildfile_with_root_script_plugin.json"
