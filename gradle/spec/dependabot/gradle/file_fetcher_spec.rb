@@ -734,6 +734,26 @@ RSpec.describe Dependabot::Gradle::FileFetcher do
           .to raise_error(Dependabot::DependencyFileNotFound)
       end
     end
+
+    context "when a script plugin uses a relative parent path" do
+      before do
+        stub_content_request("?ref=sha", "contents_java.json")
+        stub_content_request(
+          "build.gradle?ref=sha",
+          "contents_java_buildfile_with_root_script_plugin.json"
+        )
+        stub_content_request(
+          "build.dependencies.gradle?ref=sha",
+          "contents_java_simple_settings.json"
+        )
+        stub_no_wrapper_files
+      end
+
+      it "fetches the script plugin relative to the build directory" do
+        expect(file_fetcher_instance.files.map(&:name))
+          .to match_array(%w(build.gradle build.dependencies.gradle))
+      end
+    end
   end
 
   context "with no required manifest files" do
