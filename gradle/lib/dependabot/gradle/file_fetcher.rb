@@ -90,7 +90,7 @@ module Dependabot
         files += wrapper_files(root_dir)
         files += subproject_buildfiles(root_dir)
         files += subproject_lockfiles(root_dir)
-        files += dependency_script_plugins(root_dir)
+        files += dependency_script_plugins(files)
         files += convention_plugin_source_files(files, root_dir)
 
         files + included_builds(root_dir)
@@ -287,18 +287,19 @@ module Dependabot
       end
 
       # rubocop:disable Metrics/PerceivedComplexity
-      sig { params(root_dir: String).returns(T::Array[DependencyFile]) }
-      def dependency_script_plugins(root_dir)
-        return [] unless buildfile(root_dir)
-
+      sig { params(buildfiles: T::Array[DependencyFile]).returns(T::Array[DependencyFile]) }
+      def dependency_script_plugins(buildfiles)
         dependency_plugin_paths =
-          FileParser.find_include_names(buildfile(root_dir))
-                    .reject { |path| path.include?("://") }
-                    .reject { |path| !path.include?("/") && path.split(".").count > 2 }
-                    .select { |filename| filename.include?("dependencies") }
-                    .map { |path| path.gsub("$rootDir", ".") }
-                    .map { |path| File.join(root_dir, path) }
-                    .uniq
+          buildfiles.flat_map do |file|
+            root_dir = File.dirname(file.name)
+
+            FileParser.find_include_names(file)
+                      .reject { |path| path.include?("://") }
+                      .reject { |path| !path.include?("/") && path.split(".").count > 2 }
+                      .select { |filename| filename.include?("dependencies") }
+                      .map { |path| path.gsub("$rootDir", ".") }
+                      .map { |path| File.join(root_dir, path) }
+          end.uniq
 
         dependency_plugin_paths.filter_map do |path|
           # Skip excluded dependency script plugins
