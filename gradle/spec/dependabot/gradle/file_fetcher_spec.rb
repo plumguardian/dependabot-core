@@ -761,21 +761,20 @@ RSpec.describe Dependabot::Gradle::FileFetcher do
           "settings.gradle?ref=sha",
           "contents_java_simple_settings.json"
         )
-        stub_content_request(
-          "app/gradle.lockfile?ref=sha",
-          "contents_java_gradle_lockfile.json"
-        )
+        stub_no_content_request("gradle.lockfile?ref=sha")
+        stub_no_content_request("app/gradle.lockfile?ref=sha")
         stub_no_wrapper_files
       end
 
       it "fetches the script plugin relative to the build directory" do
-        expect(file_fetcher_instance.files.map(&:name))
-          .to match_array(%w(
+        expect(file_fetcher_instance.files.map(&:name)).to(
+          match_array(%w(
             build.gradle
             settings.gradle
             app/build.gradle
             build.dependencies.gradle
           ))
+        )
       end
     end
   end
