@@ -737,7 +737,7 @@ module Dependabot
       def buildfiles
         @buildfiles ||= T.let(
           dependency_files.select do |f|
-            f.name.end_with?("build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts")
+            f.name.end_with?(".gradle", ".gradle.kts")
           end,
           T.nilable(T::Array[Dependabot::DependencyFile])
         )
