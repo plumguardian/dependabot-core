@@ -77,6 +77,9 @@ module Dependabot
         return [] unless buildfile
 
         T.must(buildfile.content)
+         .gsub(/^\s*\/\/.*$/, "")
+         .gsub(/^\s*\*.*$/, "")
+         .gsub(/^\s*\/\*.*?\*\//m, "")
          .scan(/apply(\(| )\s*from(\s+=|:)\s+['"]([^'"]+)['"]/)
          .map { |match| T.must(match[2]) }
       end

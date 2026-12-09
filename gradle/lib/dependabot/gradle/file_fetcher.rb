@@ -90,7 +90,7 @@ module Dependabot
         files += wrapper_files(root_dir)
         files += subproject_buildfiles(root_dir)
         files += subproject_lockfiles(root_dir)
-        files += dependency_script_plugins(files)
+        files += dependency_script_plugins(root_dir, files, Set.new)
         files += convention_plugin_source_files(files, root_dir)
 
         files + included_builds(root_dir)
@@ -287,21 +287,32 @@ module Dependabot
       end
 
       # rubocop:disable Metrics/PerceivedComplexity
-      sig { params(buildfiles: T::Array[DependencyFile]).returns(T::Array[DependencyFile]) }
-      def dependency_script_plugins(buildfiles)
-        dependency_plugin_paths =
-          buildfiles.flat_map do |file|
-            root_dir = File.dirname(file.name)
+      sig { params(root_dir: String, files: T::Array[DependencyFile], visited: T::Set[String]).returns(T::Array[DependencyFile]) }
+      def dependency_script_plugins(root_dir, files, visited)
+        dependency_plugin_paths = files
+          .select { |file| file.name.end_with?(".gradle", ".gradle.kts") }
+          .flat_map do |file|
+            dir_name = File.dirname(file.name)
 
             FileParser.find_include_names(file)
                       .reject { |path| path.include?("://") }
-                      .reject { |path| !path.include?("/") && path.split(".").count > 2 }
-                      .select { |filename| filename.include?("dependencies") }
-                      .map { |path| path.gsub("$rootDir", ".") }
-                      .map { |path| File.join(root_dir, path) }
+                      .map { |path| path.gsub("$rootDir", root_dir) }
+                      .map do |path|
+                        Pathname.new(File.join(dir_name, path))
+                                .cleanpath
+                                .relative_path_from(Pathname.new(root_dir))
+                                .to_s
+                      end
           end.uniq
+            .reject { |path| visited.include?(path) }
+            .reject do |path|
+              pathname = Pathname.new(path).cleanpath.to_s
+              pathname == ".." || pathname.start_with?("../")
+            end
 
-        dependency_plugin_paths.filter_map do |path|
+        dependency_plugin_files = dependency_plugin_paths.filter_map do |path|
+          visited.add(path)
+
           # Skip excluded dependency script plugins
           next nil if Dependabot::FileFiltering.should_exclude_path?(
             path,
@@ -316,6 +327,10 @@ module Dependabot
 
           raise
         end
+
+        return dependency_plugin_files if dependency_plugin_files.empty?
+
+        dependency_plugin_files + dependency_script_plugins(root_dir, dependency_plugin_files, visited)
       end
       # rubocop:enable Metrics/PerceivedComplexity
 
