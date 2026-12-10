@@ -240,7 +240,7 @@ module Dependabot
               buildfile(subproject_dir)
             end
 
-          files = [file]
+          files = [file].compact
           files + dependency_script_plugins(root_dir, subproject_dir, files, visited_scripts)
         rescue Dependabot::DependencyFileNotFound
           # Gradle itself doesn't worry about missing subprojects, so we don't
@@ -316,7 +316,23 @@ module Dependabot
           end
       end
 
-      # rubocop:disable Metrics/PerceivedComplexity
+      sig { params(path: String).returns(Dependabot::DependencyFile) }
+      def fetch_dependency(path)
+        # Skip excluded dependency script plugins
+        return if Dependabot::FileFiltering.should_exclude_path?(
+          path,
+          "dependency script plugin",
+          @exclude_paths
+        )
+
+        fetch_file_from_host(path)
+      rescue Dependabot::DependencyFileNotFound
+        return if file_exists_in_submodule?(path)
+        return if path.include?("${")
+
+        raise
+      end
+
       sig do
         params(
           root_dir: String,
@@ -326,36 +342,21 @@ module Dependabot
         ).returns(T::Array[DependencyFile])
       end
       def dependency_script_plugins(root_dir, project_dir, files, visited)
-        dependency_plugin_paths =
+        dependency_plugin_files =
           files.select { |file| file.name.end_with?(".gradle", ".gradle.kts") }
                .flat_map { |file| parse_include_names(file, root_dir, project_dir) }
                .uniq
                .reject { |path| visited.include?(path) }
                .reject { |path| path == ".." || path.start_with?("../") }
-
-        dependency_plugin_files = dependency_plugin_paths.filter_map do |path|
-          visited.add(path)
-
-          # Skip excluded dependency script plugins
-          next nil if Dependabot::FileFiltering.should_exclude_path?(
-            path,
-            "dependency script plugin",
-            @exclude_paths
-          )
-
-          fetch_file_from_host(path)
-        rescue Dependabot::DependencyFileNotFound
-          next nil if file_exists_in_submodule?(path)
-          next nil if path.include?("${")
-
-          raise
-        end
+               .filter_map do |path|
+                 visited.add(path)
+                 fetch_dependency(path)
+               end
 
         return dependency_plugin_files if dependency_plugin_files.empty?
 
         dependency_plugin_files + dependency_script_plugins(root_dir, project_dir, dependency_plugin_files, visited)
       end
-      # rubocop:enable Metrics/PerceivedComplexity
 
       sig { params(path: T.any(Pathname, String)).returns(T::Boolean) }
       def file_exists_in_submodule?(path)
