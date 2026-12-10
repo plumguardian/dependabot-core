@@ -66,7 +66,7 @@ module Dependabot
 
       sig { override.returns(T::Array[DependencyFile]) }
       def fetch_files
-        fetched_files = all_buildfiles_in_build(".")
+        fetched_files = all_buildfiles_in_build(".").uniq
         puts("DEBUGFINAL: #{fetched_files.map(&:name).inspect}")
 
         # Filter excluded files from final collection
