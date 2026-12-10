@@ -1,6 +1,5 @@
 name: Specs
 on:  # yamllint disable-line rule:truthy
-  workflow_dispatch:
   pull_request:
   merge_group:
     types:
@@ -23,43 +22,43 @@ jobs:
       fail-fast: false
       matrix:
         suite:
-#          - { path: apm, name: apm, ecosystem: apm }
-#          - { path: bazel, name: bazel, ecosystem: bazel }
-#          - { path: bin, name: dry_run, ecosystem: common }
-#          - { path: bun, name: bun, ecosystem: bun }
-#          - { path: bundler, name: bundler, ecosystem: bundler }
-#          - { path: cargo, name: cargo, ecosystem: cargo }
-#          - { path: common, name: common, ecosystem: common }
-#          - { path: composer, name: composer, ecosystem: composer }
-#          - { path: conda, name: conda, ecosystem: conda }
-#          - { path: deno, name: deno, ecosystem: deno }
-#          - { path: devcontainers, name: devcontainers, ecosystem: devcontainers }
-#          - { path: docker, name: docker, ecosystem: docker }
-#          - { path: docker, name: docker_compose, ecosystem: docker-compose, build: docker_compose }
-#          - { path: dotnet_sdk, name: dotnet_sdk, ecosystem: dotnet-sdk }
-#          - { path: elm, name: elm, ecosystem: elm }
-#          - { path: git_submodules, name: git_submodules, ecosystem: gitsubmodule }
-#          - { path: github_actions, name: github_actions, ecosystem: github-actions }
-#          - { path: go_modules, name: go_module, ecosystem: gomod }
+          - { path: apm, name: apm, ecosystem: apm }
+          - { path: bazel, name: bazel, ecosystem: bazel }
+          - { path: bin, name: dry_run, ecosystem: common }
+          - { path: bun, name: bun, ecosystem: bun }
+          - { path: bundler, name: bundler, ecosystem: bundler }
+          - { path: cargo, name: cargo, ecosystem: cargo }
+          - { path: common, name: common, ecosystem: common }
+          - { path: composer, name: composer, ecosystem: composer }
+          - { path: conda, name: conda, ecosystem: conda }
+          - { path: deno, name: deno, ecosystem: deno }
+          - { path: devcontainers, name: devcontainers, ecosystem: devcontainers }
+          - { path: docker, name: docker, ecosystem: docker }
+          - { path: docker, name: docker_compose, ecosystem: docker-compose, build: docker_compose }
+          - { path: dotnet_sdk, name: dotnet_sdk, ecosystem: dotnet-sdk }
+          - { path: elm, name: elm, ecosystem: elm }
+          - { path: git_submodules, name: git_submodules, ecosystem: gitsubmodule }
+          - { path: github_actions, name: github_actions, ecosystem: github-actions }
+          - { path: go_modules, name: go_module, ecosystem: gomod }
           - { path: gradle, name: gradle, ecosystem: gradle }
-#          - { path: helm, name: helm, ecosystem: helm }
-#          - { path: hex, name: hex, ecosystem: mix }
-#          - { path: julia, name: julia, ecosystem: julia }
-#          - { path: maven, name: maven, ecosystem: maven }
-#          - { path: nix, name: nix, ecosystem: nix }
-#          - { path: npm_and_yarn, name: npm_and_yarn, ecosystem: npm }
-#          - { path: nuget, name: nuget, ecosystem: nuget }
-#          - { path: opentofu, name: opentofu, ecosystem: opentofu }
-#          - { path: pre_commit, name: pre_commit, ecosystem: pre-commit }
-#          - { path: pub, name: pub, ecosystem: pub }
-#          - { path: python, name: python, ecosystem: pip }
-#          - { path: python, name: python_slow, ecosystem: pip }
-#          - { path: rust_toolchain, name: rust_toolchain, ecosystem: rust-toolchain }
-#          - { path: sbt, name: sbt, ecosystem: sbt }
-#          - { path: swift, name: swift, ecosystem: swift }
-#          - { path: terraform, name: terraform, ecosystem: terraform }
-#          - { path: uv, name: uv, ecosystem: uv }
-#          - { path: vcpkg, name: vcpkg, ecosystem: vcpkg }
+          - { path: helm, name: helm, ecosystem: helm }
+          - { path: hex, name: hex, ecosystem: mix }
+          - { path: julia, name: julia, ecosystem: julia }
+          - { path: maven, name: maven, ecosystem: maven }
+          - { path: nix, name: nix, ecosystem: nix }
+          - { path: npm_and_yarn, name: npm_and_yarn, ecosystem: npm }
+          - { path: nuget, name: nuget, ecosystem: nuget }
+          - { path: opentofu, name: opentofu, ecosystem: opentofu }
+          - { path: pre_commit, name: pre_commit, ecosystem: pre-commit }
+          - { path: pub, name: pub, ecosystem: pub }
+          - { path: python, name: python, ecosystem: pip }
+          - { path: python, name: python_slow, ecosystem: pip }
+          - { path: rust_toolchain, name: rust_toolchain, ecosystem: rust-toolchain }
+          - { path: sbt, name: sbt, ecosystem: sbt }
+          - { path: swift, name: swift, ecosystem: swift }
+          - { path: terraform, name: terraform, ecosystem: terraform }
+          - { path: uv, name: uv, ecosystem: uv }
+          - { path: vcpkg, name: vcpkg, ecosystem: vcpkg }
 
     steps:
       - name: Checkout code
