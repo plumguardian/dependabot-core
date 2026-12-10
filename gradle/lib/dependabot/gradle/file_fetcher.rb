@@ -94,7 +94,7 @@ module Dependabot
         files += subproject_lockfiles(root_dir)
         files += convention_plugin_source_files(files, root_dir)
 
-        puts("DEBUGTHINGY: #{files.map { |a| a.name }.inspect}")
+        puts("DEBUGTHINGY: #{files.map(&:name).inspect}")
 
         files + included_builds(root_dir)
                 .flat_map { |dir| all_buildfiles_in_build(dir, visited) }
