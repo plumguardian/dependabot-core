@@ -316,7 +316,7 @@ module Dependabot
           end
       end
 
-      sig { params(path: String).returns(Dependabot::DependencyFile) }
+      sig { params(path: String).returns(T.nilable(Dependabot::DependencyFile)) }
       def fetch_dependency(path)
         # Skip excluded dependency script plugins
         return if Dependabot::FileFiltering.should_exclude_path?(
